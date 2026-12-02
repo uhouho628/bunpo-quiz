@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connecting Words クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: テスト前に一人で回す単語カード。静かで、迷わせない。
+   IDEA: プリントの表そのもの。グレーのタブに「つなぎの役割」、英→日・日→英・穴埋めのラベル。
+   PICTURE: 問題カード。語句が大きく、選ぶ・打つがその場でできる。
+   COLOUR and TYPE: 白い紙、墨、タブのグレー、アクセントは深い青緑一色。英文はセリフ、日本語はゴシック。
+   LAYOUT: 1カラム最大660px。上に Part と問題タイプの切替、進み具合、カード、次へ。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f5,#131416);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#1a1b1d,#ecebe8);
+--mut:light-dark(#686b70,#a3a6ab);--line:light-dark(#e1e1dd,#383b40);--tab:light-dark(#5d6168,#8b9097);
+--acc:light-dark(#1d6b6f,#5cc3c5);--accbg:light-dark(#e4f1f1,#173235);
+--ok:light-dark(#1f7a52,#5fd39b);--okbg:light-dark(#e5f4ec,#173226);--ng:light-dark(#c4353f,#ff6b74);--ngbg:light-dark(#fde9ea,#3d1c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:660px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+.les{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.les .n{background:var(--ink);color:var(--bg);font-weight:700;font-size:28px;line-height:1;padding:8px 12px;border-radius:4px}
+h1{font:600 clamp(22px,5.6vw,30px)/1.15 "Source Serif 4",Georgia,serif;margin:0}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg button{flex:1 1 0;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:0 6px;white-space:nowrap}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:10px 0 6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px}
+.qh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.part{background:var(--tab);color:#fff;font-weight:700;font-size:14px;padding:3px 14px 3px 10px;clip-path:polygon(0 0,88% 0,100% 100%,0 100%)}
+.kind{font-size:13px;font-weight:700;border:1.5px solid var(--ink);border-radius:99px;padding:1px 10px}
+.qno{font-weight:700;font-size:18px;margin-left:auto}
+.ins{font-size:14px;color:var(--mut);margin:0 0 10px}
+.ja{margin:0 0 6px;font-size:16px}
+.src{color:var(--mut);font-size:12px;margin-left:4px}
+.en{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(18px,4.8vw,21px);line-height:1.9;margin:0 0 12px}
+.note{color:var(--mut);font-size:13px;margin:-4px 0 12px}
+.blank{display:inline-block;min-width:4.4em;border-bottom:2px solid var(--ink);text-align:center;padding:0 4px;line-height:1.3}
+.blank.filled{color:var(--acc);border-color:var(--acc)}
+.bank{font-family:"Source Serif 4",Georgia,serif;color:var(--mut);font-size:15px;margin:0 0 10px}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ch button,.chip{min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:17px/1.3 "Source Serif 4",Georgia,serif;cursor:pointer}
+.ch button:hover:not(:disabled),.chip:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{cursor:default}
+.right{border-color:var(--ok)!important;background:var(--okbg)!important}
+.wrong{border-color:var(--ng)!important;background:var(--ngbg)!important}
+.in{display:inline-flex;align-items:baseline;gap:2px;margin:0 2px}
+.in span{color:var(--mut);font-size:.85em}
+.in input{width:7.2em;font:17px "Source Serif 4",Georgia,serif;padding:4px 6px;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:0}
+.in input:focus{outline:none;border-color:var(--acc);background:var(--accbg)}
+.in input.right,.in input.wrong{border-radius:4px}
+.tray{min-height:58px;border:1.5px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-family:"Source Serif 4",Georgia,serif;font-size:17px}
+.tray .pre{color:var(--mut)}
+.tray .chip{min-height:40px;padding:4px 10px;background:var(--accbg);border-color:var(--acc)}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pool .chip[hidden]{display:none}
+textarea{width:100%;min-height:96px;font:17px/1.5 "Source Serif 4",Georgia,serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+.btn{margin-top:12px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 17px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+:root[data-theme=dark] .btn{color:#0d1a1b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0d1a1b}}
+.btn:disabled{opacity:.45}
+.ghost{margin-top:8px;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 16px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.res{margin-top:14px;border-radius:12px;background:var(--accbg);padding:12px 16px}
+.res .v{font-weight:700;font-size:17px}
+.res .v.ok{color:var(--ok)}.res .v.ng{color:var(--ng)}
+.res .ans{font:17px/1.5 "Source Serif 4",Georgia,serif;margin:6px 0 0}
+.res p{margin:6px 0 0}
+.end{text-align:center}
+.big{font-size:clamp(48px,14vw,72px);font-weight:700;line-height:1;margin:8px 0 4px}
+.big small{font-size:.4em;color:var(--mut)}
+.miss{text-align:left;margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.miss li{padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.miss b{color:var(--ng);margin-right:8px}
+.foot{color:var(--mut);font-size:13px;margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:420px){.ch{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.word{font:600 clamp(26px,7vw,34px)/1.25 "Source Serif 4",Georgia,serif;margin:6px 0 16px;text-align:center}
+.jaq{font-weight:700;font-size:clamp(24px,6.4vw,30px);margin:6px 0 4px;text-align:center}
+.hint{color:var(--mut);font-size:13px;text-align:center;margin:0 0 14px}
+.tin{width:100%;font:19px "Source Serif 4",Georgia,serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.tin:focus{outline:none;border-color:var(--acc);background:var(--accbg)}
+.ch.ja button{font:16px/1.3 "Zen Kaku Gothic New",sans-serif}
+.seg button.main{flex-basis:100%}
+.xset{display:flex;gap:6px;margin:0 0 12px}
+.xset button{flex:1;min-height:40px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;font:inherit;font-size:13px;cursor:pointer}
+.xset button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.box{border:1.5px solid var(--ink);border-radius:2px;padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;margin:0 0 16px;font-size:15px}
+.box b{display:inline-block;width:1.5em}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:grid;grid-template-columns:2em minmax(0,1fr) 4.6em;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.items .num{color:var(--mut);font-weight:700;text-align:right}
+.items .w{font:18px/1.3 "Source Serif 4",Georgia,serif}
+.items select{font:700 18px "Zen Kaku Gothic New",sans-serif;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 6px;text-align:center}
+.items select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.items li.right,.items li.wrong{border-radius:8px}
+.items .fix{grid-column:2/4;font-size:14px;color:var(--ng);margin-top:-2px}
+@media(max-width:520px){.box{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="les"><span class="n">CW</span><div><h1>Connecting Words</h1><p class="sub">つなぎの言葉 プリントの表から出題</p></div></div>
+  <div class="seg" id="segK" role="group" aria-label="問題の種類"></div>
+  <div class="card" id="exam" hidden></div>
+  <div id="play">
+    <div class="prog"><span id="pos"></span><span id="sc"></span></div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="card" id="card"></div>
+  </div>
+  <div id="end" class="card end" hidden>
+    <div id="endTitle" style="font-weight:700;font-size:18px"></div>
+    <div class="big" id="big"></div>
+    <div id="pct" style="color:var(--mut)"></div>
+    <button class="btn" id="retryWrong">間違えたのだけもう一回</button>
+    <button class="ghost" id="restart">シャッフルして最初から</button>
+    <ul class="miss" id="miss"></ul>
+  </div>
+  <p class="foot">語句と意味はプリントの表のまま。本番形式はテストの Part 2 と同じ並べ方。穴埋めの英文は練習用に作ったオリジナルです。</p>
+</div>
+<script>
+{
+// プリントの表（行ごと）: [行, 英語, 意味, 別の書き方]
+const ROW={1:"順番",2:"時",3:"例",4:"追加",5:"逆接",6:"譲歩",7:"対比",8:"理由",9:"結果",10:"言い換え",11:"まとめ",12:"結論"};
+const FAM={1:1,2:1,3:2,4:3,5:4,6:4,7:4,8:5,9:5,10:6,11:6,12:6}; // 紛らわしい行どうしは選択肢に混ぜない
+const W=[
+[1,"first(ly)","第一に",["first","firstly"]],[1,"second(ly)","第二に",["second","secondly"]],[1,"third(ly)","第三に",["third","thirdly"]],[1,"finally","最後に"],
+[2,"before","～の前に"],[2,"after","～の後で"],[2,"earlier","以前に"],[2,"later","後で"],
+[3,"for example","例えば"],[3,"for instance","例えば"],
+[4,"besides","その上"],[4,"moreover","その上"],[4,"in addition","加えて"],[4,"also","～もまた"],
+[5,"but","しかし"],[5,"however","しかしながら"],[5,"on the contrary","それどころか"],
+[6,"though","～だけれども"],[6,"although","～だけれども"],
+[7,"meanwhile","一方では"],[7,"on the other hand","一方では"],[7,"while","～の一方で"],
+[8,"because","～なので"],[8,"because of","～の理由で"],[8,"since","～なので"],
+[9,"so","だから"],[9,"therefore","それゆえ"],[9,"thus","したがって"],[9,"as a result","結果として"],
+[10,"in other words","言い換えると"],[10,"that is","つまり"],[10,"(so) to speak","いわば",["so to speak","to speak"]],
+[11,"in short","要するに"],[11,"in a word","一言で言うと"],[11,"in summary","要約すると"],
+[12,"in conclusion","結論として"]];
+// 穴埋め: [英文((_)が空所), [正解, ほか3つ], 訳, ひとこと]
+const F=[
+["I have two reasons. (_), it is cheap. Second, it is fast.",["First","However","Because","In conclusion"],"理由は2つ。第一に安い。第二に速い。","後ろに Second があるので順番を数える First。"],
+["First, it is cheap. (_), it is easy to use.",["Second","However","Because","For example"],"第一に安い。第二に使いやすい。","First の次の理由なので Second。"],
+["First, it is cheap. Second, it is fast. (_), it looks cool.",["Third","Because of","Although","On the contrary"],"第一に安い。第二に速い。第三にかっこいい。","First, Second の次なので Third。"],
+["First, wash your hands. Next, cut the vegetables. (_), cook them for ten minutes.",["Finally","For example","Though","On the contrary"],"まず手を洗う。次に野菜を切る。最後に10分煮る。","手順の最後なので Finally。"],
+["Please wash your hands (_) you eat lunch.",["before","therefore","for instance","moreover"],"お昼を食べる前に手を洗ってね。","「食べる前に」なので before。"],
+["(_) school, I usually play soccer with my friends.",["After","Although","In other words","So"],"放課後はたいてい友だちとサッカーをする。","後ろが名詞 school なので「～の後で」の After。"],
+["I'm busy now. I'll call you (_).",["later","because","although","for example"],"今は忙しい。後で電話するね。","「後で」電話するので later。"],
+["The train left five minutes (_), so I missed it.",["earlier","though","thus","in a word"],"電車は5分前に出ていたので乗り遅れた。","「5分前に」なので earlier。"],
+["I like Japanese food, (_) sushi and tempura.",["for example","therefore","although","in conclusion"],"和食が好き。例えばすしや天ぷら。","好きな和食の例なので for example。"],
+["Some birds can't fly. (_), penguins can't fly.",["For instance","On the contrary","Since","Meanwhile"],"飛べない鳥もいる。例えばペンギンは飛べない。","飛べない鳥の例なので For instance。"],
+["This bag is cheap. (_), it is very light.",["Moreover","Though","Because of","In other words"],"このかばんは安い。その上とても軽い。","良い点をもう1つ足すので Moreover。"],
+["It's too late to go out. (_), it's raining.",["Besides","For example","Although","Thus"],"出かけるには遅すぎる。その上雨も降ってる。","出かけない理由を足すので Besides。"],
+["Tom can speak English. (_), he can speak Chinese.",["In addition","Because","However","As a result"],"トムは英語が話せる。加えて中国語も話せる。","できることを足すので In addition。"],
+["Ken plays the guitar. He (_) plays the piano.",["also","though","since","thus"],"ケンはギターを弾く。ピアノも弾く。","「～もまた」なので also。"],
+["I wanted to go to the concert, (_) I didn't have a ticket.",["but","because of","for example","in addition"],"コンサートに行きたかったが、チケットがなかった。","行きたい⇔チケットがない、の逆なので but。"],
+["This restaurant is popular. (_), the food is very expensive.",["However","For instance","Because of","Before"],"この店は人気だ。しかしながら料理がとても高い。","人気⇔高い、の逆なので However。"],
+["A: Is the test easy? B: No. (_), it is very difficult.",["On the contrary","For example","Because","Later"],"A: テスト簡単？ B: いや、それどころかすごく難しい。","No のあとで正反対を強めるので On the contrary。"],
+["(_) it was raining, we played soccer.",["Although","Therefore","In addition","For example"],"雨が降っていたけれど、サッカーをした。","「～だけれども」で後ろに文が続くので Although。"],
+["(_) she was tired, she studied until midnight.",["Though","Because of","Moreover","In short"],"疲れていたけれど、夜12時まで勉強した。","「～だけれども」なので Though。Because of は後ろに文を取れない。"],
+["My brother likes sports. (_), I like reading books.",["On the other hand","For example","Because","In conclusion"],"兄はスポーツが好き。一方で私は読書が好き。","2人を比べているので On the other hand。"],
+["Mom was cooking dinner. (_), Dad was washing the car.",["Meanwhile","Because of","That is","Although"],"母は夕食を作っていた。一方で父は洗車していた。","同じ時間の別のことなので Meanwhile。"],
+["(_) I like dogs, my sister likes cats.",["While","Therefore","For instance","In a word"],"私は犬が好きな一方で、姉は猫が好き。","1文の中で比べるので While。"],
+["I went to bed early (_) I was very tired.",["because","however","for example","in conclusion"],"とても疲れていたので早く寝た。","理由をつなぐので because。"],
+["The game was stopped (_) the heavy rain.",["because of","because","though","in other words"],"大雨のせいで試合が中止になった。","後ろが名詞 the heavy rain なので because of。because は後ろに文が来る。"],
+["(_) it's Sunday, the bank is closed.",["Since","However","For example","Later"],"日曜日なので銀行は閉まっている。","理由を表すので Since。"],
+["It was very cold, (_) I wore a coat.",["so","because of","for instance","in addition"],"とても寒かったので、コートを着た。","寒い→コート、の結果なので so。"],
+["He didn't study at all. (_), he failed the test.",["Therefore","On the other hand","For example","Although"],"全く勉強しなかった。それゆえテストに落ちた。","原因→結果なので Therefore。"],
+["The road was closed. (_), we had to take another way.",["Thus","For instance","Although","On the contrary"],"道が通行止めだった。したがって別の道を行くしかなかった。","原因→結果なので Thus。"],
+["She practiced every day. (_), she won the contest.",["As a result","In other words","Though","Before"],"彼女は毎日練習した。結果としてコンテストで優勝した。","練習→優勝、の結果なので As a result。"],
+["He is a vegetarian. (_), he doesn't eat meat.",["In other words","However","Because","Before"],"彼はベジタリアンだ。言い換えると肉を食べない。","同じことを別の言い方にしているので In other words。"],
+["She will come in two weeks, (_), on May 10.",["that is","because of","although","meanwhile"],"彼女は2週間後、つまり5月10日に来る。","「2週間後」を具体的に言い直すので that is。"],
+["Our teacher is, (_), a walking dictionary.",["so to speak","because","although","since"],"先生は、いわば歩く辞書だ。","たとえて言っているので so to speak。"],
+["The hotel was dirty, the food was bad, and the staff were rude. (_), it was a terrible trip.",["In short","For example","Because of","Meanwhile"],"ホテルは汚く、料理はまずく、店員は失礼。要するにひどい旅行だった。","いろいろ言ったあとにまとめるので In short。"],
+["The story was slow and the ending was bad. (_), the movie was boring.",["In a word","For instance","Although","Because"],"話は遅いし結末もひどい。一言で言うと退屈な映画だった。","一言でまとめるので In a word。"],
+["Exercise makes your body strong. It also makes you feel happy. (_), exercise is good for both your body and your mind.",["In summary","On the contrary","Because of","Before"],"運動は体を強くする。気分も明るくする。要約すると、運動は心にも体にも良い。","前の2文をまとめているので In summary。"],
+["Reading gives us new ideas and new words. (_), I think we should read more books.",["In conclusion","For example","Although","Meanwhile"],"読書は新しい考えや言葉をくれる。結論として、もっと本を読むべきだと思う。","意見の最後の結論なので In conclusion。"]];
+const Q=[];
+W.forEach(w=>Q.push({k:"e",w}));
+[...new Set(W.map(w=>w[2]))].forEach(ja=>{const ws=W.filter(w=>w[2]===ja);Q.push({k:"j",ja,ws,acc:ws.flatMap(w=>w[3]||[w[1]])})});
+F.forEach(f=>Q.push({k:"f",f}));
+Q.forEach((q,i)=>q.id=i);
+const KIND={e:"英→日",j:"日→英",f:"穴埋め"};
+const INS={e:"意味として正しいものを選ぼう。",j:"この意味の英語を書こう。",f:"文の流れに合うつなぎの言葉を選ぼう。"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?。、～~]/g,"").replace(/\s+/g," ").trim();
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const rowOf=q=>q.k==="e"?q.w[0]:q.k==="j"?q.ws[0][0]:null;
+const label=q=>q.k==="e"?"英→日 "+q.w[1]:q.k==="j"?"日→英 "+q.ja:"穴埋め "+q.f[1][0];
+let fk="x",xset="paper",deck=[],i=0,score=0,wrong=[],done=false,opts=[];
+try{const s=JSON.parse(localStorage.getItem("cw-f2")||"{}");if(s.k&&(s.k==="all"||s.k==="x"||KIND[s.k]))fk=s.k;if(s.x==="rand")xset="rand"}catch(e){}
+function pool(){return Q.filter(q=>fk==="all"||q.k===fk)}
+function segUI(){$("segK").innerHTML=[["x","本番形式（記号で答える15問）"],["all","全部"],["e","英→日"],["j","日→英"],["f","穴埋め"]].map(([v,t])=>'<button data-v="'+v+'"'+(v==="x"?' class="main"':'')+' aria-pressed="'+(fk===v)+'">'+t+'</button>').join("")}
+function start(list){deck=shuffle(list);i=0;score=0;wrong=[];$("end").hidden=true;$("play").hidden=false;show()}
+function distract(w){
+  const fam=FAM[w[0]];const cands=[...new Set(W.filter(x=>FAM[x[0]]!==fam).map(x=>x[2]))];
+  return shuffle(cands).slice(0,3);
+}
+function head(q){const r=rowOf(q);return '<div class="qh">'+(r?'<span class="part">'+ROW[r]+'</span>':'')+'<span class="kind">'+KIND[q.k]+'</span></div><p class="ins">'+INS[q.k]+'</p>'}
+function show(){
+  const q=deck[i];done=false;
+  $("pos").textContent=(i+1)+" / "+deck.length+" 問目";
+  $("sc").textContent="正解 "+score;
+  $("barI").style.width=(i/deck.length*100)+"%";
+  let h=head(q);
+  if(q.k==="e"){
+    opts=shuffle([q.w[2],...distract(q.w)]);
+    h+='<p class="word">'+esc(q.w[1])+'</p><div class="ch ja" id="ch">'+opts.map((o,k)=>'<button data-o="'+k+'">'+esc(o)+'</button>').join("")+'</div>';
+  }else if(q.k==="j"){
+    const n=q.ws.length;
+    h+='<p class="jaq">'+esc(q.ja)+'</p><p class="hint">'+(n>1?'表に '+n+' つある。どれか1つ書けば○':'表に1つ')+'</p><input class="tin" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="英語で答える" placeholder="英語で"><button class="btn" id="chk">答え合わせ</button>';
+  }else{
+    opts=shuffle(q.f[1]);
+    const p=q.f[0].split("(_)");
+    h+='<p class="en" id="en">'+esc(p[0])+'(<span class="blank">&nbsp;</span>)'+esc(p[1])+'</p><div class="ch" id="ch">'+opts.map((o,k)=>'<button data-o="'+k+'">'+esc(o)+'</button>').join("")+'</div>';
+  }
+  h+='<div class="res" id="res" hidden></div><button class="btn" id="next" hidden>次へ</button>';
+  $("card").innerHTML=h;
+  if(q.k==="j")$("tin").focus({preventScroll:true});
+}
+function result(ok,html){
+  done=true;if(ok)score++;else wrong.push(deck[i]);
+  const r=$("res");r.hidden=false;r.innerHTML=html;$("sc").textContent="正解 "+score;
+  const n=$("next");n.hidden=false;n.textContent=i+1<deck.length?"次へ":"結果を見る";n.focus({preventScroll:true});
+}
+function pick(k){
+  if(done)return;const q=deck[i];const ans=q.k==="e"?q.w[2]:q.f[1][0];const ok=opts[k]===ans;
+  [...$("ch").children].forEach((b,j)=>{b.disabled=true;if(opts[j]===ans)b.classList.add("right");else if(j===k)b.classList.add("wrong")});
+  if(q.k==="e"){
+    const same=W.filter(x=>x[2]===q.w[2]&&x!==q.w).map(x=>x[1]);
+    result(ok,'<div class="v '+(ok?"ok":"ng")+'">'+(ok?"○ 正解！":"× 正解は「"+esc(ans)+"」")+'</div><p class="ans">'+esc(q.w[1])+'（'+esc(ans)+'）</p>'+(same.length?'<p>同じ意味：'+esc(same.join(", "))+'</p>':''));
+  }else{
+    $("en").querySelector(".blank").outerHTML='<span class="blank filled">'+esc(ans)+'</span>';
+    result(ok,'<div class="v '+(ok?"ok":"ng")+'">'+(ok?"○ 正解！":"× 正解は "+esc(ans))+'</div><p>'+esc(q.f[2])+'</p><p>'+esc(q.f[3])+'</p>');
+  }
+}
+function judgeJ(){
+  if(done)return;const q=deck[i];const el=$("tin");const v=norm(el.value);
+  const ok=q.acc.some(a=>norm(a)===v);
+  el.classList.add(ok?"right":"wrong");el.readOnly=true;$("chk").hidden=true;
+  result(ok,'<div class="v '+(ok?"ok":"ng")+'">'+(ok?"○ 正解！":"× 正解はこれ")+'</div><p class="ans">'+esc(q.ws.map(w=>w[1]).join(" / "))+'</p>');
+}
+function next(){if(!done)return;i++;if(i<deck.length){show();window.scrollTo({top:0})}else finish()}
+function finish(){
+  $("play").hidden=true;$("end").hidden=false;
+  const n=deck.length,p=Math.round(score/n*100);
+  $("big").innerHTML=score+'<small> / '+n+'</small>';$("pct").textContent="正答率 "+p+"%";
+  $("endTitle").textContent=wrong.length?"おつかれ！":"全問正解、完璧！";
+  $("retryWrong").hidden=!wrong.length;$("retryWrong").textContent="間違えた "+wrong.length+" 問だけもう一回";
+  $("miss").innerHTML=wrong.slice().sort((a,b)=>a.id-b.id).map(q=>'<li><b>×</b>'+esc(label(q))+'</li>').join("");
+  window.scrollTo({top:0});
+}
+function save(){try{localStorage.setItem("cw-f2",JSON.stringify({k:fk,x:xset}))}catch(err){}}
+function go(){segUI();if(fk==="x"){$("play").hidden=true;$("end").hidden=true;exam()}else{$("exam").hidden=true;start(pool())}}
+$("segK").addEventListener("click",e=>{const b=e.target.closest("button");if(b){fk=b.dataset.v;save();go()}});
+// 本番形式: テスト Part 2 と同じ。15の日本語に A〜O、英語15個に記号で答える
+const PAPER=[["on the contrary","それどころか"],["while","～の一方で"],["for instance","例えば"],["finally","最後に"],["because of","～の理由で"],["therefore","それゆえ"],["thirdly","第三に"],["in short","要するに"],["in conclusion","結論として"],["in summary","要約すると"],["moreover/besides","その上"],["though","～だけれども"],["earlier","以前に"],["in other words","言い換えると"],["that is","つまり"]];
+const LET="ABCDEFGHIJKLMNO".split("");
+let X=null;
+function randSet(){
+  const byJa={};W.forEach(w=>(byJa[w[2]]=byJa[w[2]]||[]).push(w[1]));
+  return shuffle(Object.keys(byJa)).slice(0,15).map(ja=>{const ws=byJa[ja];return[ws.length===2&&ja==="その上"?ws.join("/"):ws[Math.floor(Math.random()*ws.length)],ja]});
+}
+function exam(){
+  const set=xset==="paper"?PAPER:randSet();
+  const jas=shuffle(set.map(x=>x[1]));
+  X={items:shuffle(set).map(([en,ja])=>({en,ja,ans:LET[jas.indexOf(ja)]})),jas,done:false};
+  const e=$("exam");e.hidden=false;
+  e.innerHTML='<div class="xset" role="group" aria-label="出す語"><button data-x="paper" aria-pressed="'+(xset==="paper")+'">テストと同じ15語</button><button data-x="rand" aria-pressed="'+(xset==="rand")+'">表からランダム15語</button></div>'
+   +'<p class="ins">英語に合う日本語の意味を選び、記号で答えよう。記号は1回ずつ。</p>'
+   +'<div class="box">'+jas.map((ja,k)=>'<span><b>'+LET[k]+'.</b>'+esc(ja)+'</span>').join("")+'</div>'
+   +'<ol class="items">'+X.items.map((it,k)=>'<li id="xi'+k+'"><span class="num">'+(k+1)+'.</span><span class="w">'+esc(it.en)+'</span><select data-k="'+k+'" aria-label="'+(k+1)+'. '+esc(it.en)+' の記号"><option value="">–</option>'+LET.map(l=>'<option>'+l+'</option>').join("")+'</select></li>').join("")+'</ol>'
+   +'<button class="btn" id="xgrade">採点する</button><div class="res" id="xres" hidden></div><button class="ghost" id="xagain" hidden>シャッフルしてもう一回</button>';
+}
+function gradeX(){
+  if(!X||X.done)return;X.done=true;let n=0;const miss=[];
+  X.items.forEach((it,k)=>{const sel=$("exam").querySelector('select[data-k="'+k+'"]');const ok=sel.value===it.ans;if(ok)n++;else miss.push(it);sel.disabled=true;
+    const li=$("xi"+k);li.classList.add(ok?"right":"wrong");if(!ok)li.insertAdjacentHTML("beforeend",'<span class="fix">正解 '+it.ans+'（'+esc(it.ja)+'）</span>')});
+  const used={};X.items.forEach((it,k)=>{const v=$("exam").querySelector('select[data-k="'+k+'"]').value;if(v)used[v]=(used[v]||0)+1});
+  const dup=Object.keys(used).filter(l=>used[l]>1);
+  $("xgrade").hidden=true;const r=$("xres");r.hidden=false;
+  r.innerHTML='<div class="v '+(n===15?"ok":"ng")+'">'+n+' / 15 点</div><p>'+(n===15?"全問正解、完璧！":"間違えたのは "+miss.length+" 問。赤い行の正解を見直そう。")+'</p>'+(dup.length?'<p>同じ記号を2回以上使ってた：'+dup.join(", ")+'</p>':'');
+  $("xagain").hidden=false;r.scrollIntoView&&r.scrollIntoView({block:"nearest"});
+}
+$("exam").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="xgrade")return gradeX();
+  if(b.id==="xagain"){exam();window.scrollTo({top:0});return}
+  if(b.dataset.x){xset=b.dataset.x;save();exam()}});
+$("card").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="next")return next();
+  if(b.dataset.o!=null)return pick(+b.dataset.o);
+  if(b.id==="chk")return judgeJ();
+});
+$("card").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="tin"&&!done){e.preventDefault();judgeJ()}});
+document.addEventListener("keydown",e=>{
+  if($("play").hidden||!deck.length)return;const q=deck[i];
+  if(e.key==="Enter"&&done&&e.target.tagName!=="BUTTON"){e.preventDefault();next()}
+  else if(q.k!=="j"&&!done&&/^[1-4]$/.test(e.key)&&e.target.tagName!=="INPUT")pick(+e.key-1);
+});
+$("retryWrong").addEventListener("click",()=>start(wrong.slice()));
+$("restart").addEventListener("click",()=>start(pool()));
+go();
+}
+</script>
+</body>
+</html>
