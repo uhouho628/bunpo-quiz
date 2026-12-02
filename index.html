@@ -97,12 +97,27 @@ h2 small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 
 .hist li { display: flex; gap: 14px; padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--faint); font-variant-numeric: tabular-nums; }
 .hist .when { color: var(--muted); width: 84px; flex: none; }
 .hist .what { flex: 1; min-width: 0; }
+.quizlinks { padding-block: 16px 4px; }
+.quizlinks .lbl { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+.quizlinks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.quizlinks a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 14px; background: var(--faint); }
+.quizlinks a:hover { border-color: var(--ink); }
+.quizlinks a[aria-current] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
 <div class="wrap">
+  <nav class="quizlinks" aria-label="ほかのクイズ">
+    <p class="lbl">クイズ一覧</p>
+    <ul>
+      <li><a href="./" aria-current="page">分詞・比較</a></li>
+      <li><a href="./kankeishi-kateihou/">関係詞・仮定法</a></li>
+      <li><a href="./lesson6/">LESSON 6</a></li>
+      <li><a href="./connecting-words/">Connecting Words</a></li>
+    </ul>
+  </nav>
   <header class="top">
     <h1>分詞・比較 4択ドリル</h1>
     <span class="range">第6章 分詞 132–148 ／ 第7章 比較 155–189</span>
