@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>関係詞・仮定法 シャッフルテスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 試験前の夜に一人でサクサク回す問題集。静かで明るく、迷わせない。
+   IDEA: Bright Stage の問題ページそのもの。赤い KEY POINT の罫線、□□□のチェック欄、ピンクの和訳帯。
+   PICTURE: 問題カードそのもの。英文が大きく、4択がすぐ押せる位置に。
+   COLOUR and TYPE: 白い紙と墨、本の赤 #d23a44 を一点、和訳帯のピンク。英文は本と同じセリフ、日本語はゴシック。
+   LAYOUT: 1カラム最大640px。上に範囲切り替えと進み具合、真ん中にカード、下に次へ。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#141214);--card:light-dark(#ffffff,#1e1b1e);--ink:light-dark(#1b1a1c,#efeae8);
+--mut:light-dark(#6b6670,#a8a1a6);--line:light-dark(#e6e1dc,#3a3438);--red:light-dark(#d23a44,#ff6b74);
+--pink:light-dark(#fbe6e8,#3a2226);--ok:light-dark(#1f7a52,#5fd39b);--okbg:light-dark(#e5f4ec,#173226);
+--ngbg:light-dark(#fde9ea,#3d1c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.15;margin:4px 0 2px;font-weight:700}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.rule{height:3px;background:var(--red);border-radius:2px;margin:0 0 16px;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button{flex:1 1 0;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--red);color:var(--red);background:var(--pink)}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;box-shadow:0 1px 0 var(--line)}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.no{font-weight:700;font-size:22px;letter-spacing:.02em}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--red);color:var(--red)}
+.boxes{margin-left:auto;color:var(--mut);font-size:15px;letter-spacing:2px}
+.en{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(19px,5vw,22px);line-height:1.55;white-space:pre-line;margin:0 0 16px}
+.blank{display:inline-block;min-width:4.2em;border-bottom:2px solid var(--ink);text-align:center;padding:0 4px;line-height:1.2}
+.blank.filled{color:var(--red);border-color:var(--red)}
+.ch{display:grid;gap:8px}
+.ch button{display:flex;align-items:center;gap:10px;text-align:left;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:17px/1.35 "Source Serif 4",Georgia,serif;cursor:pointer}
+.ch button b{font:700 16px "Zen Kaku Gothic New",sans-serif;color:var(--mut);flex:none}
+.ch button:hover:not(:disabled){border-color:var(--ink)}
+.ch button:disabled{cursor:default}
+.ch .right{border-color:var(--ok);background:var(--okbg)}
+.ch .right b{color:var(--ok)}
+.ch .wrong{border-color:var(--red);background:var(--ngbg)}
+.ch .wrong b{color:var(--red)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.res{margin-top:16px;border-radius:12px;background:var(--pink);padding:14px 16px}
+.res .v{font-weight:700;font-size:18px;margin-bottom:4px}
+.res .v.ok{color:var(--ok)}.res .v.ng{color:var(--red)}
+.res p{margin:6px 0 0}
+.res .tr{color:var(--mut);font-size:15px}
+.next{margin-top:14px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 17px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.hint{color:var(--mut);font-size:13px;text-align:center;margin-top:10px}
+.end{text-align:center}
+.big{font-size:clamp(48px,14vw,72px);font-weight:700;line-height:1;margin:8px 0 4px}
+.big small{font-size:.4em;color:var(--mut)}
+.pct{color:var(--mut);margin-bottom:16px}
+.miss{text-align:left;margin:16px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.miss li{padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.miss li span{color:var(--red);font-weight:700;margin-right:8px}
+.ghost{margin-top:10px;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 16px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>関係詞・仮定法 シャッフルテスト</h1>
+  <p class="sub">Bright Stage 第8章 196〜222・第9章 229〜249</p>
+  <div class="rule"></div>
+  <div class="seg" id="seg" role="group" aria-label="範囲">
+    <button data-f="all">全部</button>
+    <button data-f="rel">関係詞</button>
+    <button data-f="sub">仮定法</button>
+  </div>
+  <div id="play">
+    <div class="prog"><span id="pos"></span><span id="sc"></span></div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="card">
+      <div class="qh"><span class="no" id="no"></span><span class="tag" id="tag"></span><span class="boxes" id="boxes">□□□</span></div>
+      <p class="en" id="en"></p>
+      <div class="ch" id="ch"></div>
+      <div class="res" id="res" hidden>
+        <div class="v" id="verdict"></div>
+        <p id="exp"></p>
+        <p class="tr" id="tr"></p>
+      </div>
+      <button class="next" id="next" hidden>次へ</button>
+    </div>
+    <p class="hint">キーボードなら 1〜4 で解答、Enter で次へ</p>
+  </div>
+  <div id="end" class="card end" hidden>
+    <div id="endTitle" style="font-weight:700;font-size:18px">おつかれ！</div>
+    <div class="big" id="big"></div>
+    <div class="pct" id="pct"></div>
+    <button class="next" id="retryWrong">間違えたのだけもう一回</button>
+    <button class="ghost" id="restart">シャッフルして最初から</button>
+    <ul class="miss" id="miss"></ul>
+  </div>
+</div>
+<script>
+{
+const C=["①","②","③","④"];
+// [番号, 分野, 英文, 選択肢, 正解(1-4), 解説, 和訳]
+const Q=[
+[196,"rel","The class is for students (_) wish to apply for the student exchange program.",["whomever","whoever","whom","who"],4,"先行詞が「人」（students）で、空所は wish の主語。だから主格の who。","そのクラスは、交換留学プログラムに応募したい生徒のためのものです。"],
+[197,"rel","Kyoto is a historic city (_) received the 2015 World's Best Cities Award from a well-known travel magazine.",["where","which","who","whose"],2,"先行詞が「人以外」（a historic city）で、空所は received の主語。だから主格の which。",""],
+[198,"rel","She is a girl (_) it is difficult to know well.",["as","whose","what","whom"],4,"先行詞が「人」で、know の目的語が抜けてる。だから目的格の whom。",""],
+[199,"rel","The famous amusement park is a place (_) we have wanted to visit for a long time.",["which","why","in which","where"],1,"visit は他動詞で目的語が抜けてるので目的格の which。「場所」が先行詞でも where とは限らへん。","その有名な遊園地は、私たちが長い間訪れてみたかったところです。"],
+[200,"rel","This must be the novel Mr. Matsuyama (_) his lecture.",["had referred in","had referred to","referred to in","was referred to"],3,"目的格の which が省略された形。refer to it in his lecture の it が抜けて referred to in が残る。","これが、マツヤマ先生が講義の中で言及した小説に違いない。"],
+[201,"rel","Are you the boy (_) bicycle was stolen?",["who","whose","your","his"],2,"His bicycle の His が所有格の whose になる。whose は必ず「whose＋名詞」で使う。","あなたが自転車を盗まれた少年ですか。"],
+[202,"rel","Take a look at the house (_) roof is blue.",["that","which","whose","in which"],3,"先行詞が人以外でも所有格は whose。whose roof がセットで節の主語。",""],
+[203,"rel","Red, blue and yellow are the three primary colors (_) all other colors can be created.",["by whose","from which","for what","with whom"],2,"All other colors can be created from them. の from them が「前置詞＋関係代名詞」で from which に。","赤、青、黄色は、ほかのすべての色を作れる三原色です。"],
+[204,"rel","This is a subject (_) I have paid some attention.",["to which","in which","what","for which"],1,"pay attention to A「Aに注意を払う」の to が前に出て to which。","これは私がいくらか注意を払ってきた研究対象です。"],
+[205,"rel","They arrived at the hotel (_) they had reserved their room.",["how","when","where","which"],3,"後ろは完全な文で at the hotel が抜けた形。場所の関係副詞 where（＝at which）。",""],
+[206,"rel","A: How do you treat your colleagues in cases (_) they don't work well?\nB: We must raise their motivation to work.",["where","which","for which","whenever"],1,"case「場合」は場所じゃないけど、in which の代わりに関係副詞 where が使える（situation, point なども同じ）。","A：同僚の働きぶりがよくない場合、あなたはどのように対応しますか。\nB：彼らの働く意欲を高めなければなりません。"],
+[207,"rel","Summer is the season (_) students want to travel most.",["with whom","which","where","when"],4,"先行詞が「時」（the season）で後ろが完全な文。関係副詞 when（＝in which）。","夏は、学生が最も旅行したいと思う季節だ。"],
+[208,"rel","Mother Teresa dedicated her life to helping sick people. That is the reason (_) I respect her.",["which","by which","in which","why"],4,"先行詞が the reason で後ろが完全な文。関係副詞 why（＝for which）。","マザー・テレサは、病気の人たちを助けることに人生を捧げました。それが、私が彼女を尊敬する理由です。"],
+[209,"rel","This is (_) he was rescued from the burning house.",["what","which","whether","how"],4,"This is how S＋V「このようにして…」。今の英語で the way how とは言わない。","このようにして、彼は燃えている家から救助された。"],
+[210,"rel","The elderly woman, (_) had known Tom well, said he was very kind to her.",["what","whom","which","who"],4,"コンマ付きの非制限用法。先行詞は人で、had known の主語だから主格の who。",""],
+[211,"rel","Chris had heard nothing from his brother, (_) made him uneasy.",["that","what","where","which"],4,"非制限用法の which は前の文全体を先行詞にできる。that は非制限用法では使えない。","兄から何も連絡がなかったので、クリスは不安になった。"],
+[212,"rel","He bought a cottage in the countryside, (_) he spent the last days of his life.",["which","when","where","why"],3,"関係副詞の非制限用法は where と when だけ。, where ＝ and there。",""],
+[213,"rel","(_) Stephen said in the conference made the chairperson angry.",["Against","That","What","For"],3,"(　) Stephen said in the conference が文の主語。said の目的語が欠けた名詞節を作るのは What。",""],
+[214,"rel","He is totally different from (_) he used to be.",["what","when","where","how"],1,"what S used to be「昔のS（の姿）」。what S is なら「今のS」。",""],
+[215,"rel","A person should not be judged by (_) he or she seems to be.",["that","what","whether","which"],2,"what S seem to be「見かけのS（の姿）」。",""],
+[216,"rel","Mary came late, and what is (_), she forgot to bring the document.",["least","less","more","most"],3,"what is more「その上」。what is worse「さらに悪いことに」もセットで。",""],
+[217,"rel","She likes boys (_) she thinks have respect for their parents.",["whom","who","whoever","whose"],2,"she thinks が挟まった連鎖関係代名詞節。have の主語なので主格の who。thinks の目的語と勘違いして whom にせんこと。",""],
+[218,"rel","I can't believe you lost the wallet (_) you said was so expensive.",["or","that","what","and"],2,"you said が挟まった形。was の主語なので主格の that（which でもOK）。",""],
+[219,"rel","(_) is often the case with him, John was late for the meeting.",["As","When","What","Since"],1,"as is often the case with A「Aにはよくあることだが」。as は主節の内容を先行詞にする。",""],
+[220,"rel","You can invite (_) wants to come to the party.",["those who","who","whoever","whomever"],3,"whoever＝anyone who。invite の目的語になり、節内では wants の主語。those who なら want になる。",""],
+[221,"rel","(_) you go, I will follow you.",["Wherever","Whichever","Whatever","Whoever"],1,"空所には副詞的なものが入る。Wherever「どこに行こうとも」＝No matter where。",""],
+[222,"rel","(_) hard she tried, she still could not pronounce the word properly.",["Whatever","Even though","As","However"],4,"However＋形容詞・副詞＋S＋V「どんなに…しても」＝No matter how。",""],
+[229,"sub","If I (_) you, I wouldn't go out with such a person.",["am","are","were","will be"],3,"主節が wouldn't go（仮定法過去）なので、if 節は be 動詞の過去形 were。",""],
+[230,"sub","If I were the king of this country, I (_) every Monday a national holiday.",["am declaring","will declare","have declared","would declare"],4,"if 節が仮定法過去なので、主節は would＋動詞の原形。declare A B「AをBだと宣言する」。",""],
+[231,"sub","When I arrived, the exam had already started. I wouldn't have been late if there (_) a traffic jam.",["had been","hadn't been","was","wasn't"],2,"主節が wouldn't have been（仮定法過去完了）なので if 節は過去完了。文意から否定の hadn't been。",""],
+[232,"sub","A: You were in Tokyo last week! Why didn't you call me?\nB: I (_) if I'd known you were there.",["had called","may call","would call","would have called"],4,"if 節が had known（過去完了）なので、主節は would have done。",""],
+[233,"sub","If she had not stayed up so late, she (_) so sleepy now.",["will be","would have been","would not be","will not have been"],3,"if 節は過去の仮定（過去完了）、主節は now があるので今の推量＝仮定法過去 would not be。併用形。",""],
+[234,"sub","If I (_) to win a lot of money, the first thing I would do is buy a new car.",["can","could","has","were"],4,"If S were to do「（これから）Sが…すれば」。未来のことの仮定。",""],
+[235,"sub","I don't think he will stop by my office. But if he (_) while I'm out, give him more information about that.",["came","will come","should come","had come"],3,"If S should do「万一Sが…すれば」。主節に命令文が来てもOK。",""],
+[236,"sub","A: The weather is absolutely beautiful today, isn't it?\nB: Yes, I (_) it was like this more often.",["hope","desire","want","wish"],4,"was（過去形）に注目して仮定法と見抜く。S wish＋過去形「…ならいいのに」。hope の後ろは直説法。",""],
+[237,"sub","I wish I (_) that guy from Tokyo for his e-mail address last night.",["asked","had asked","was asking","would ask"],2,"last night＝過去の事実の反対を願う。wish＋過去完了。ask A for B「AにBをくれと頼む」。",""],
+[238,"sub","A: May I smoke here?\nB: I'd rather (_).",["you didn't","you won't","you not to","for you not to"],1,"S would rather (that) S'＋過去形「…してくれたらなあ」。I'd rather you didn't (smoke here). は丁寧なお断り。",""],
+[239,"sub","If only I (_) allowed to have a dog. The problem is my father hates dogs!",["were","must be","will be","should be"],1,"If only＋過去形「…であればいいのに！」。I wish より強い言い方。",""],
+[240,"sub","It is high time something (_) done to relieve the suffering of the refugees.",["had been","has been","was","will be"],3,"It is (high) time＋S＋過去形「当然…してよい時だ」。",""],
+[241,"sub","Ann looked as if she (_) anything though she knew all about it.",["hadn't heard","could hear","had been heard","hasn't heard"],1,"looked の時点より前のことなので、as if＋過去完了「まるで…したかのように」。",""],
+[242,"sub","That problem sounds (_) it would be difficult to me.",["as long as","as if","even as","even though"],2,"sound as if …「…のように思える」。as if 節に would＋原形が来ることもある。",""],
+[243,"sub","(_) his bad temper, he would be a nice person.",["Were he not for","If he were not","If it were not for","If it were not"],3,"If it were not for A「（今）Aがなければ」。過去なら If it had not been for A。",""],
+[244,"sub","(_) water, nothing on Earth would live.",["But","Without","Having","Except"],2,"without A「Aがなければ」。But for / Except for ならOKやけど、But・Except 単独はアカン。",""],
+[245,"sub","You worked hard; (_) you would not have succeeded.",["however","otherwise","instead","besides"],2,"otherwise「そうしなかったら」＝if you had not worked hard。",""],
+[246,"sub","(_) you were coming, I would have cleaned my room.",["Did I know","Had I known","If I know","When I knew"],2,"If I had known の if を省略すると倒置になって Had I known。",""],
+[247,"sub","(_) been for the bad weather, the picnic would have gone well.",["Had it have","Had it not","Should it have","Were it not"],2,"If it had not been for A の if を省略して Had it not been for A。",""],
+[248,"sub","(_) you have any further questions, do not hesitate to ask me.",["Should","Since","While","Would"],1,"If you should have … の if を省略して Should you have …。",""],
+[249,"sub","The man at the window must be a spy, since he works slowly and keeps looking around. A real cleaner (_) the windows twice.",["had never washed","was not washing","would not wash","did not wash"],3,"主語 A real cleaner に「本物の清掃係なら」という仮定が入ってる。だから仮定法過去の would not wash。",""]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAME={rel:"関係詞",sub:"仮定法"};
+let filter="all",deck=[],i=0,score=0,wrong=[],done=false;
+try{const f=localStorage.getItem("bsq-filter");if(f&&["all","rel","sub"].includes(f))filter=f}catch(e){}
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function pool(){return Q.filter(q=>filter==="all"||q[1]===filter)}
+function segUI(){for(const b of $("seg").children){b.setAttribute("aria-pressed",b.dataset.f===filter);b.textContent=({all:"全部",rel:"関係詞",sub:"仮定法"})[b.dataset.f]+" "+Q.filter(q=>b.dataset.f==="all"||q[1]===b.dataset.f).length}}
+function start(list){deck=shuffle(list);i=0;score=0;wrong=[];$("end").hidden=true;$("play").hidden=false;show()}
+function sentence(q,fill){const parts=q[2].split("(_)");const b=fill?'<span class="blank filled">'+esc(fill)+'</span>':'<span class="blank">&nbsp;</span>';return esc(parts[0])+b+esc(parts[1]||"")}
+function show(){
+  const q=deck[i];done=false;
+  $("pos").textContent=(i+1)+" / "+deck.length+" 問目";
+  $("sc").textContent="正解 "+score;
+  $("barI").style.width=(i/deck.length*100)+"%";
+  $("no").textContent=q[0];$("tag").textContent=NAME[q[1]];
+  $("en").innerHTML=sentence(q);
+  $("ch").innerHTML=q[3].map((c,k)=>'<button data-k="'+(k+1)+'"><b>'+C[k]+'</b><span>'+esc(c)+'</span></button>').join("");
+  $("res").hidden=true;$("next").hidden=true;
+}
+function answer(k){
+  if(done)return;done=true;const q=deck[i],ok=k===q[4];
+  if(ok)score++;else wrong.push(q);
+  for(const b of $("ch").children){b.disabled=true;const n=+b.dataset.k;if(n===q[4])b.classList.add("right");else if(n===k)b.classList.add("wrong")}
+  $("en").innerHTML=sentence(q,q[3][q[4]-1]);
+  const v=$("verdict");v.className="v "+(ok?"ok":"ng");
+  v.textContent=(ok?"○ 正解！ ":"× ざんねん。正解は ")+C[q[4]-1]+" "+q[3][q[4]-1];
+  $("exp").textContent=q[5];
+  $("tr").textContent=q[6];$("tr").hidden=!q[6];$("tr").style.whiteSpace="pre-line";
+  $("res").hidden=false;$("sc").textContent="正解 "+score;
+  const n=$("next");n.hidden=false;n.textContent=i+1<deck.length?"次へ":"結果を見る";n.focus({preventScroll:true});
+}
+function next(){if(!done)return;i++;if(i<deck.length){show();window.scrollTo({top:0})}else finish()}
+function finish(){
+  $("play").hidden=true;$("end").hidden=false;$("barI").style.width="100%";
+  const n=deck.length,p=Math.round(score/n*100);
+  $("big").innerHTML=score+'<small> / '+n+'</small>';
+  $("pct").textContent="正答率 "+p+"%";
+  $("endTitle").textContent=wrong.length?"おつかれ！":"全問正解、完璧！";
+  $("retryWrong").hidden=!wrong.length;
+  $("retryWrong").textContent="間違えた "+wrong.length+" 問だけもう一回";
+  $("miss").innerHTML=wrong.sort((a,b)=>a[0]-b[0]).map(q=>'<li><span>'+q[0]+'</span>'+esc(C[q[4]-1]+" "+q[3][q[4]-1])+'</li>').join("");
+  window.scrollTo({top:0});
+}
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;try{localStorage.setItem("bsq-filter",filter)}catch(e){}segUI();start(pool())});
+$("ch").addEventListener("click",e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.k)});
+$("next").addEventListener("click",next);
+$("retryWrong").addEventListener("click",()=>start(wrong.slice()));
+$("restart").addEventListener("click",()=>start(pool()));
+document.addEventListener("keydown",e=>{if($("play").hidden)return;if(/^[1-4]$/.test(e.key))answer(+e.key);else if(e.key==="Enter"&&done){e.preventDefault();next()}});
+segUI();start(pool());
+}
+</script>
+</body>
+</html>
