@@ -58,7 +58,11 @@ button:disabled{cursor:default}
 .in input.right,.in input.wrong{border-radius:4px}
 .tray{min-height:58px;border:1.5px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-family:"Source Serif 4",Georgia,serif;font-size:17px}
 .tray .pre{color:var(--mut)}
-.tray .chip{min-height:40px;padding:4px 10px;background:var(--accbg);border-color:var(--acc)}
+.tray .chip{min-height:40px;padding:4px 10px;background:var(--accbg);border-color:var(--acc);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tray .chip.drag{opacity:.3}
+.ghostchip{position:fixed;left:0;top:0;z-index:20;pointer-events:none;min-height:40px;padding:4px 10px;background:var(--accbg);border:1.5px solid var(--acc);border-radius:12px;color:var(--ink);font:17px/1.3 "Source Serif 4",Georgia,serif;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.ins-mark{display:inline-block;width:3px;height:34px;background:var(--acc);border-radius:2px;margin:0 -2px}
+.trayhint{color:var(--mut);font-size:13px;margin:-4px 0 10px}
 .pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .pool .chip[hidden]{display:none}
 textarea{width:100%;min-height:96px;font:17px/1.5 "Source Serif 4",Georgia,serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
@@ -207,7 +211,7 @@ function show(){
     h+=jaLine(q)+'<p class="en">'+s+'</p>'+noteLine(q)+'<button class="btn" id="chk">答え合わせ</button>';
   }else if(q.k==="o"){
     order=[];
-    h+=jaLine(q)+noteLine(q)+'<div class="tray" id="tray"></div><div class="pool" id="pool">'+q.w.map((w,k)=>'<button class="chip" data-k="'+k+'">'+esc(w)+'</button>').join("")+'</div><div class="row2"><button class="ghost" id="clr">やり直す</button><button class="btn" id="chk" style="margin-top:8px" disabled>答え合わせ</button></div>';
+    h+=jaLine(q)+noteLine(q)+'<div class="tray" id="tray"></div><p class="trayhint" id="trayHint" hidden>置いた語句は、ドラッグで順番を入れ替え・タップで戻せる</p><div class="pool" id="pool">'+q.w.map((w,k)=>'<button class="chip" data-k="'+k+'">'+esc(w)+'</button>').join("")+'</div><div class="row2"><button class="ghost" id="clr">やり直す</button><button class="btn" id="chk" style="margin-top:8px" disabled>答え合わせ</button></div>';
   }else{
     h+=jaLine(q)+'<p class="note" style="margin:0 0 10px">'+esc(q.hint)+'</p><textarea id="ta" placeholder="英文を書いてみよう" autocapitalize="sentences" spellcheck="false"></textarea><button class="btn" id="chk">模範解答を見る</button>';
   }
@@ -219,6 +223,7 @@ function show(){
 function drawTray(q){
   $("tray").innerHTML=(q.pre?'<span class="pre">'+esc(q.pre)+'</span>':'')+'(&nbsp;'+order.map(k=>'<button class="chip" data-t="'+k+'">'+esc(q.w[k])+'</button>').join("")+'&nbsp;)'+'<span class="pre">'+esc(q.post==="."?".":" "+q.post)+'</span>';
   for(const b of $("pool").children)b.hidden=order.includes(+b.dataset.k);
+  $("trayHint").hidden=order.length<2;
   $("chk").disabled=order.length!==q.w.length;
 }
 function sentenceOf(q,arr){let s=arr.join(" ").replace(/\*/g,"");s=q.pre?q.pre+" "+s:cap(s);return s+(q.post==="."?".":" "+q.post)}
@@ -273,7 +278,7 @@ $("card").addEventListener("click",e=>{
   if(q.k==="o"){
     if(done)return;
     if(b.dataset.k!=null){order.push(+b.dataset.k);drawTray(q)}
-    else if(b.dataset.t!=null){order=order.filter(k=>k!==+b.dataset.t);drawTray(q)}
+    else if(b.dataset.t!=null){if(suppress)return;order=order.filter(k=>k!==+b.dataset.t);drawTray(q)}
     else if(b.id==="clr"){order=[];drawTray(q)}
     else if(b.id==="chk")judgeO();
     return;
@@ -282,6 +287,45 @@ $("card").addEventListener("click",e=>{
     if(b.id==="chk")return showC();
     if(b.id==="selfOk"||b.id==="selfNg"){if(done)return;$("selfOk").disabled=true;$("selfNg").disabled=true;(b.id==="selfOk"?$("selfOk"):$("selfNg")).classList.add(b.id==="selfOk"?"right":"wrong");
       done=true;if(b.id==="selfOk")score++;else wrong.push(q);$("sc").textContent="正解 "+score;const n=$("next");n.hidden=false;n.textContent=i+1<deck.length?"次へ":"結果を見る";n.focus({preventScroll:true})}
+  }
+});
+// 置いた語句のドラッグ並べ替え（スマホ・マウス両方）。動かさずに離したらタップ扱いで戻す
+let drag=null,suppress=false;
+$("card").addEventListener("pointerdown",e=>{
+  const c=e.target.closest("#tray .chip");if(!c||done||(e.button&&e.button!==0))return;
+  drag={el:c,k:+c.dataset.t,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,to:null};
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.moved){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+    drag.moved=true;const r=drag.el.getBoundingClientRect();drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;
+    drag.g=document.createElement("div");drag.g.className="ghostchip";drag.g.textContent=drag.el.textContent;drag.g.style.width=r.width+"px";document.body.appendChild(drag.g);
+    drag.el.classList.add("drag");try{drag.el.setPointerCapture(e.pointerId)}catch(_){}
+  }
+  e.preventDefault();
+  drag.g.style.transform="translate("+(e.clientX-drag.ox)+"px,"+(e.clientY-drag.oy)+"px)";
+  const chips=[...$("tray").querySelectorAll(".chip")].filter(c=>c!==drag.el);
+  let idx=chips.length;
+  for(let j=0;j<chips.length;j++){const r=chips[j].getBoundingClientRect();if(e.clientY<r.top||(e.clientY<=r.bottom&&e.clientX<r.left+r.width/2)){idx=j;break}}
+  if(idx===drag.to)return;drag.to=idx;
+  let m=$("tray").querySelector(".ins-mark");if(!m){m=document.createElement("span");m.className="ins-mark"}
+  if(idx<chips.length)chips[idx].before(m);else if(chips.length)chips[chips.length-1].after(m);else drag.el.after(m);
+},{passive:false});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+  if(!d.moved)return;
+  d.g.remove();suppress=true;setTimeout(()=>{suppress=false},0);
+  if(d.to!=null&&!done){const rest=order.filter(k=>k!==d.k);rest.splice(d.to,0,d.k);order=rest}
+  drawTray(deck[i]);
+}
+document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
+$("card").addEventListener("keydown",e=>{
+  const c=e.target.closest&&e.target.closest("#tray .chip");
+  if(c&&!done&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
+    e.preventDefault();const k=+c.dataset.t,p=order.indexOf(k),np=p+(e.key==="ArrowLeft"?-1:1);
+    if(np<0||np>=order.length)return;order.splice(p,1);order.splice(np,0,k);drawTray(deck[i]);
+    const nb=$("tray").querySelector('.chip[data-t="'+k+'"]');nb&&nb.focus();return;
   }
 });
 $("card").addEventListener("keydown",e=>{
