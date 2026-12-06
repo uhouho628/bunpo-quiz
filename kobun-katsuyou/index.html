@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>言文 活用タイピング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 試験前夜にひとりで打ち込む練習帳。静かで速い。
+   IDEA: 文法プリントの活用表。一行ずつ、空欄のマスを自分で埋めていく。
+   PICTURE: 基本形を大きく掲げたカードと、未然〜命令のマスが並ぶ表。答え合わせでマスが緑と朱に染まる。
+   COLOUR and TYPE: 白い紙・墨・朱。古文と活用語尾は明朝、ラベルはゴシック。
+   LAYOUT: 1カラム最大680px。範囲と順番の切替、進み具合、カード、ボタン。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f7f4,#141313);--card:light-dark(#fff,#1e1d1c);--ink:light-dark(#1b1a19,#eeebe6);
+--mut:light-dark(#6c6965,#a8a39d);--line:light-dark(#e3e0da,#3a3734);
+--acc:light-dark(#b8322a,#ff7b6e);--accbg:light-dark(#fbeceb,#3a1f1c);
+--ok:light-dark(#1f7a52,#5fd39b);--okbg:light-dark(#e5f4ec,#173226);--ng:light-dark(#c4353f,#ff6b74);--ngbg:light-dark(#fde9ea,#3d1c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:680px;margin:0 auto;padding:20px max(4vw,14px) 56px}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.top .n{background:var(--acc);color:#fff;font:700 24px/1 "Shippori Mincho",serif;padding:9px 10px;border-radius:4px;writing-mode:vertical-rl;letter-spacing:.1em}
+h1{font:700 clamp(22px,5.6vw,30px)/1.15 "Shippori Mincho",serif;margin:0}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg button{flex:1 1 0;min-height:46px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:2px 6px;white-space:nowrap;line-height:1.2}
+.seg button small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.seg button[aria-pressed=true] small{color:var(--acc)}
+.seg.ord button{flex:0 1 auto;padding:0 14px;min-height:38px;font-size:13px}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px 20px}
+.qh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--mut)}
+.part{background:var(--ink);color:var(--bg);font-weight:700;padding:1px 8px;border-radius:4px}
+.word{font:700 clamp(28px,8vw,40px)/1.15 "Shippori Mincho",serif;margin:6px 0 4px}
+.ctx{font:500 17px/1.8 "Shippori Mincho",serif;margin:6px 0 14px;padding:8px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0}
+.ctx b{color:var(--acc);border-bottom:2px solid var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fld.w{grid-column:1/-1}
+.fld label{display:block;font-size:13px;color:var(--mut);margin:0 0 3px;font-weight:500}
+.fld .hl{font-size:12px;color:var(--mut);font-weight:400}
+input{width:100%;font:500 18px/1.3 "Shippori Mincho",serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);outline:none}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.ng{border-color:var(--ng);background:var(--ngbg)}
+.ans{font:700 16px/1.35 "Shippori Mincho",serif;color:var(--ng);margin-top:3px;min-height:0}
+.ans.blur{filter:blur(6px)}
+.kb{display:flex;gap:6px;margin:14px 0 0;flex-wrap:wrap}
+.kb button{min-width:46px;min-height:42px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:700 18px "Shippori Mincho",serif;cursor:pointer}
+.kb span{font-size:12px;color:var(--mut);align-self:center}
+.res{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}
+.res.ok{background:var(--okbg)}.res.ng{background:var(--ngbg)}
+.res b{display:block;font-size:16px;margin-bottom:2px}.res.ok b{color:var(--ok)}.res.ng b{color:var(--ng)}
+.res p{margin:4px 0 0}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1 1 0;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;padding:0 12px;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{flex:0 1 auto;font-weight:500;font-size:14px}
+.btn:focus-visible,.seg button:focus-visible,.kb button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tally{display:flex;gap:14px;font-size:14px;color:var(--mut);margin-top:12px}
+.end h2{font:700 30px/1.1 "Shippori Mincho",serif;margin:0 0 4px}
+.big{font:700 clamp(44px,12vw,64px)/1 "Shippori Mincho",serif;color:var(--acc);margin:8px 0}
+.big small{font-size:.38em;color:var(--mut)}
+.miss{list-style:none;padding:0;margin:14px 0 0}
+.miss li{border-top:1px solid var(--line);padding:10px 0}
+.miss .m1{font-weight:700;font-family:"Shippori Mincho",serif;font-size:17px}
+.miss .m2{font-size:14px;color:var(--mut)}
+.miss .m2 b{color:var(--ng);font-family:"Shippori Mincho",serif;font-size:16px}
+.note{font-size:13px;color:var(--mut);margin:14px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="n">言文</div><div><h1>活用タイピング</h1><p class="sub">形容詞・形容動詞の活用／伊勢物語「芥川」</p></div></div>
+  <div class="seg" id="seg"></div>
+  <div class="seg ord" id="ord"><button data-o="order">順番どおり</button><button data-o="shuffle">シャッフル</button></div>
+  <section id="play">
+    <div class="prog"><span id="pos"></span><span id="sc"></span></div>
+    <div class="bar"><i id="barI"></i></div>
+    <form class="card" id="f" autocomplete="off">
+      <div class="qh"><span class="part" id="pt"></span><span id="pno"></span></div>
+      <div class="word" id="word"></div>
+      <div class="ctx" id="ctx" hidden></div>
+      <div class="grid" id="grid"></div>
+      <div class="kb" id="kb"><button type="button">ゐ</button><button type="button">ゑ</button><button type="button">○</button><button type="button">・</button><span>タップで入力</span></div>
+      <div id="res"></div>
+      <div class="btns" id="btns"></div>
+    </form>
+    <p class="note">活用形は語尾だけでも、語幹ごとでもOK（「から」でも「高から」でも○）。2つあるマスは「く・かり」みたいに・で区切る。活用しないマスは ○。<kbd>Enter</kbd> で次のマスへ、最後のマスで答え合わせ。</p>
+  </section>
+  <section id="end" class="card end" hidden></section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FORMS=["未然形","連用形","終止形","連体形","已然形","命令形"];
+const END={
+ ku:[["から","く・から"],["く・かり"],["し"],["き・かる"],["けれ"],["かれ"]],
+ shiku:[["しから","しく・しから"],["しく・しかり"],["し"],["しき・しかる"],["しけれ"],["しかれ"]],
+ jiku:[["じから","じく・じから"],["じく・じかり"],["じ"],["じき・じかる"],["じけれ"],["じかれ"]],
+ nari:[["なら"],["なり・に"],["なり"],["なる"],["なれ"],["なれ"]],
+ tari:[["たら"],["たり・と"],["たり"],["たる"],["たれ"],["たれ"]]};
+const KIND={ku:"ク活用",shiku:"シク活用",jiku:"シク活用",nari:"ナリ活用",tari:"タリ活用"};
+const KINDA={ku:["く"],shiku:["しく"],jiku:["しく"],nari:["なり"],tari:["たり"]};
+const formF=(ends,stems)=>FORMS.map((l,k)=>({l,t:"f",a:ends[k],s:stems}));
+// 形容詞・形容動詞（プリント1）
+function adj(id,w,stems,k){return{sec:1,id,no:"",w,fields:[{l:"語幹",t:"stem",a:stems},...formF(END[k],stems),{l:"活用の種類",t:"ak",a:KINDA[k],d:KIND[k]}]}}
+// 芥川 用言（プリント2）
+function yogen(n,w,ctx,base,stems,ends,kind,text,note){
+ const isV=kind.gyo!=null;
+ const fs=[{l:"基本形",t:"x",a:base},{l:"語幹",t:"stem",a:stems.length?stems:["○"]},...FORMS.map((l,k)=>({l,t:"f",a:ends[k],s:stems}))];
+ if(isV)fs.push({l:"活用の種類（行）",t:"gyo",a:[kind.gyo],d:String.fromCharCode(kind.gyo.charCodeAt(0)+96)+"行"},{l:"活用の種類",t:"vk",a:[kind.k],d:kind.k+"活用"});
+ else fs.push({l:"活用の種類",t:"ak",a:KINDA[kind.k],d:KIND[kind.k]});
+ fs.push({l:"本文中の活用形",t:"kf",a:text,d:text[0]+"形",w:1});
+ return{sec:2,id:"y"+n,no:"①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮"[n-1],w,ctx,fields:fs,note}}
+const V=(...a)=>a.map(x=>Array.isArray(x)?x:[x]);
+const D=[
+ {sec:1,id:"star",no:"★",w:"基本形（終止形）の作り方",fields:[
+   {l:"形容詞は（　）で言い切る",t:"f",a:["し"],w:1},
+   {l:"形容動詞は（　）または（　）で言い切る",t:"f",a:["なり・たり"],w:1,h:"2つを・で区切る"},
+   {l:"見分け方：「をかし」に「なる」→「をかしくなる」。何活用？",t:"ak",a:["しく"],d:"シク活用",w:1}],
+  note:"「なる」をつけて直前が「く」ならク活用（高くなる）、「しく」ならシク活用（うれしくなる）。"},
+ adj("taka","高し",["高","たか"],"ku"),
+ adj("samu","寒し",["寒","さむ"],"ku"),
+ adj("nashi","なし",["な","無"],"ku"),
+ adj("utsuku","美し",["美","うつく"],"shiku"),
+ adj("aya","あやし",["あや","怪","奇"],"shiku"),
+ adj("ure","うれし",["うれ","嬉"],"shiku"),
+ adj("shizu","静かなり",["静か","しづか","しずか"],"nari"),
+ adj("oro","おろかなり",["おろか","愚か"],"nari"),
+ adj("kou","荒涼たり",["荒涼","くわうりやう","こうりょう"],"tari"),
+ adj("man","漫々たり",["漫々","漫漫","まんまん"],"tari"),
+ yogen(1,"得","女のえ【得】まじかりけるを",["得","う"],[],V("え","え","う","うる","うれ","えよ"),{gyo:"あ",k:"下二段"},["終止"],"「まじ」は終止形につくので「う」。ア行で活用する動詞は「得・心得・所得」だけ。"),
+ yogen(2,"経","年を【経】てよばひわたりけるを",["経","ふ"],[],V("へ","へ","ふ","ふる","ふれ","へよ"),{gyo:"は",k:"下二段"},["連用"],"「て」に続くので連用形。"),
+ yogen(3,"暗き","いと【暗き】に来けり",["暗し","くらし"],["暗","くら"],END.ku,{k:"ku"},["連体"],"下に「（とき・ところ）に」が省略された連体形。"),
+ yogen(4,"率","芥川といふ河を【率】て行きければ",["率る","ゐる","率ゐる"],[],V("ゐ","ゐ","ゐる","ゐる","ゐれ","ゐよ"),{gyo:"わ",k:"上一段"},["連用"],"「率る（ゐる）」はワ行上一段。「い」じゃなく「ゐ」。"),
+ yogen(5,"多く","行く先【多く】、夜も更けにければ",["多し","おほし","おおし"],["多","おほ","おお"],END.ku,{k:"ku"},["連用"],"読点で文を続ける連用形（連用中止法）。"),
+ yogen(6,"ある","鬼【ある】所とも知らで",["あり","有り","在り"],["あ","有","在"],V("ら","り","り","る","れ","れ"),{gyo:"ら",k:"変格"},["連体"],"「所」（体言）に続くので連体形。ラ変は「あり・をり・はべり・いまそかり」。"),
+ yogen(7,"いみじう","神さへいと【いみじう】鳴り",["いみじ"],["いみ"],END.jiku,{k:"jiku"},["連用"],"「いみじく」のウ音便。「いみじくなる」なのでシク活用。"),
+ yogen(8,"あばらなる","【あばらなる】蔵に",["あばらなり"],["あばら"],END.nari,{k:"nari"},["連体"],"「蔵」に続くので連体形。"),
+ yogen(9,"をり","弓・胡籙を負ひて戸口に【をり】。",["をり","居り"],["を","居"],V("ら","り","り","る","れ","れ"),{gyo:"ら",k:"変格"},["終止"],"ラ変の終止形は「り」で終わる。"),
+ yogen(10,"ゐ","はや夜も明けなむと思ひつつ【ゐ】たりけるに",["ゐる","居る"],[],V("ゐ","ゐ","ゐる","ゐる","ゐれ","ゐよ"),{gyo:"わ",k:"上一段"},["連用"],"「たり」は連用形につく。"),
+ yogen(11,"聞か","神鳴るさわぎに、え【聞か】ざりけり。",["聞く","きく"],["聞","き"],V("か","き","く","く","け","け"),{gyo:"か",k:"四段"},["未然"],"「ず（ざり）」は未然形につく。"),
+ yogen(12,"見れ","やうやう夜も明けゆくに、【見れ】ば",["見る","みる"],[],V("み","み","みる","みる","みれ","みよ"),{gyo:"ま",k:"上一段"},["已然"],"已然形＋「ば」＝確定条件（見たところ）。"),
+ yogen(13,"来","率て【来】し女もなし。",["来","く"],[],V("こ","き","く","くる","くれ",["こ","こよ","こ・こよ"]),{gyo:"か",k:"変格"},["未然","連用"],"「来し」は「こし」と読んで未然形がふつう（過去「き」の「し・しか」はカ変の未然形につく）。「きし」と読む説もあるから連用形も○にしてる。命令形は「こ」「こよ」どっちでも○。"),
+ yogen(14,"なし","率て来し女も【なし】。",["なし","無し"],["な","無"],END.ku,{k:"ku"},["終止"],"文が終わってるので終止形。"),
+ yogen(15,"し","足ずりを【し】て泣けども",["す","為"],[],V("せ","し","す","する","すれ","せよ"),{gyo:"さ",k:"変格"},["連用"],"「て」に続くので連用形。"),
+];
+// 芥川 助動詞
+const JD=[
+ ["a","昔、男あり【けり】。",["過去"],"けり","終止","文末なので終止形。"],
+ ["b","女のえ得【まじかり】けるを",["打消推量","不可能","不可能推量","打消可能","打消推量不可能"],"まじ","連用","「え〜まじ」で「〜できそうにない」（不可能）。打消推量と答えても○。「けり」に続くので補助活用の連用形。"],
+ ["c","草の上に置き【たり】ける露を",["存続","完了"],"たり","連用","「置いていた露」なので存続がふつう。"],
+ ["d","夜も更け【に】ければ",["完了"],"ぬ","連用","「けり」は連用形につく。"],
+ ["e","鬼、はや一口に食ひ【て】けり。",["完了"],"つ","連用","「食ってしまった」。"],
+ ["f","え聞か【ざり】けり。",["打消"],"ず","連用","「けり」に続くので補助活用「ざり」。"],
+ ["g","白玉か何ぞと人の問ひ【し】時",["過去"],"き","連体","「時」に続くので連体形。"],
+ ["h","露と答へて消えな【まし】ものを",["反実仮想"],"まし","連体","「消えてしまえばよかったのに」。「ものを」は連体形につく。"]];
+for(const[k,ctx,m,b,f,note]of JD)D.push({sec:3,id:"j"+k,no:"("+k+")",w:ctx.match(/【(.+?)】/)[1],ctx,note,fields:[
+ {l:"意味",t:"x",a:m,w:1},{l:"基本形",t:"x",a:[b]},{l:"本文中の活用形",t:"kf",a:[f],d:f+"形"}]});
+
+// --- 正規化 ---
+const hira=s=>s.normalize("NFKC").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const clean=s=>hira(s).replace(/[\s()（）「」『』【】]/g,"");
+const NONE=new Set(["○","〇","o","×","x","ー","-","―"]),NONE2=new Set([...NONE,"なし","無","ない"]);
+function toks(s,stems){const st=(stems||[]).map(hira).sort((a,b)=>b.length-a.length);
+ const out=new Set;for(let t of hira(s).replace(/[()（）「」]/g,"").split(/[・,、，\/／\s]+/)){if(!t)continue;if(NONE.has(t))continue;
+  for(const p of st)if(t.length>p.length&&t.startsWith(p)){t=t.slice(p.length);break}out.add(t)}
+ return out.size?[...out].sort().join("|"):"○"}
+const KF={"未然":"未然","みぜん":"未然","連用":"連用","れんよう":"連用","終止":"終止","しゅうし":"終止","連体":"連体","れんたい":"連体","已然":"已然","いぜん":"已然","命令":"命令","めいれい":"命令"};
+function nf(t,v){let s=clean(v);
+ if(t==="stem")return NONE2.has(s)?"○":s;
+ if(t==="x")return s;
+ if(t==="gyo")return s.replace(/(行|ぎょう)$/,"");
+ if(t==="ak")return s.replace(/(活用|かつよう)$/,"");
+ if(t==="vk"){s=s.replace(/(活用|かつよう)$/,"");if(/変|へん/.test(s))return"変格";if(/^上一/.test(s))return"上一段";if(/^下二/.test(s))return"下二段";if(/^上二/.test(s))return"上二段";if(/^下一/.test(s))return"下一段";if(/^四/.test(s))return"四段";return s}
+ if(t==="kf"){for(const k in KF)if(s.startsWith(k))return KF[k];return s}
+ return s}
+function grade(fd,v){if(!v.trim())return false;if(fd.t==="f")return fd.a.some(a=>toks(a,fd.s)===toks(v,fd.s));const n=nf(fd.t,v);return fd.a.some(a=>nf(fd.t,a)===n)}
+const shown=fd=>fd.d||(fd.t==="stem"&&fd.a[1]&&/^[\u3041-\u3096]+$/.test(fd.a[1])&&fd.a[0]!==fd.a[1]?`${fd.a[0]}（${fd.a[1]}）`:fd.a[0]);
+
+// --- 進行 ---
+const KEY="kobun-katsuyou-v1";
+let st={f:"all",o:"order",weak:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const LAB={all:"全部",1:"形容詞・形容動詞",2:"芥川 用言",3:"芥川 助動詞",weak:"苦手"};
+const PT={1:"活用表",2:"芥川 用言",3:"芥川 助動詞"};
+let deck=[],i=0,mode="in",res=[],retry=null,lastIn=null,cellOk=0,cellAll=0,wrongF=[];
+function list(f){return f==="weak"?D.filter(q=>st.weak.includes(q.id)):D.filter(q=>f==="all"||q.sec==f)}
+function segUI(){const keys=["all",1,2,3];if(st.weak.length)keys.push("weak");else if(st.f==="weak")st.f="all";
+ $("seg").innerHTML=keys.map(k=>`<button type="button" data-f="${k}" aria-pressed="${String(st.f)===String(k)&&!retry}">${LAB[k]}<small>${list(k).length}枚</small></button>`).join("");
+ for(const b of $("ord").children)b.setAttribute("aria-pressed",b.dataset.o===st.o)}
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(items,isRetry){if(!items.length){st.f="all";items=D}retry=isRetry?items:null;
+ deck=st.o==="shuffle"?shuffle(items):items.slice().sort((a,b)=>D.indexOf(a)-D.indexOf(b));
+ i=0;res=[];cellOk=0;cellAll=0;wrongF=[];$("end").hidden=true;$("play").hidden=false;segUI();show()}
+function tally(){$("sc").textContent=cellAll?`マス ${cellOk} / ${cellAll} 正解`:""}
+function inputs(){return[...$("grid").querySelectorAll("input")]}
+function show(){const q=deck[i];mode="in";
+ $("pos").textContent=`${i+1} / ${deck.length} 枚`+(retry?"（やり直し）":"");$("barI").style.width=(i/deck.length*100)+"%";
+ $("pt").textContent=PT[q.sec];$("pno").textContent=q.no?q.no:"";
+ $("word").textContent=q.w;$("word").style.fontSize=q.id==="star"?"22px":"";
+ if(q.ctx){$("ctx").hidden=false;$("ctx").innerHTML=esc(q.ctx).replace(/【(.+?)】/,"<b>$1</b>")}else $("ctx").hidden=true;
+ $("grid").innerHTML=q.fields.map((fd,k)=>`<div class="fld${fd.w?" w":""}"><label for="c${k}">${esc(fd.l)}${fd.h?` <span class="hl">${esc(fd.h)}</span>`:""}</label><input id="c${k}" enterkeyhint="${k<q.fields.length-1?"next":"done"}" autocapitalize="off" spellcheck="false"><div class="ans" id="a${k}"></div></div>`).join("");
+ $("res").innerHTML="";
+ $("btns").innerHTML=`<button type="button" class="btn sm" id="bs">わからん</button><button type="button" class="btn pri" id="bc">答え合わせ</button>`;
+ tally();const f=inputs()[0];lastIn=f;f.focus({preventScroll:true})}
+function check(skip){if(mode!=="in")return;const q=deck[i],ins=inputs();
+ if(!skip&&ins.every(x=>!x.value.trim())){ins[0].focus();return}
+ let ok=0;const bad=[];
+ q.fields.forEach((fd,k)=>{const g=!skip&&grade(fd,ins[k].value);ins[k].className=g?"ok":"ng";
+  $("a"+k).textContent=g?"":"正解："+shown(fd);if(g)ok++;else bad.push(k)});
+ cellOk+=ok;cellAll+=q.fields.length;res.push(bad.length?"x":"o");
+ if(bad.length)wrongF.push({q,ks:bad});
+ const w=new Set(st.weak);if(bad.length)w.add(q.id);else w.delete(q.id);st.weak=[...w];save();
+ mode="done";
+ $("res").innerHTML=`<div class="res ${bad.length?"ng":"ok"}"><b>${bad.length?`× ${q.fields.length}マス中 ${ok}マス正解`:"○ 全マス正解！"}</b>${q.note?`<p>${esc(q.note)}</p>`:""}</div>`;
+ $("btns").innerHTML=(bad.length?`<button type="button" class="btn sm" id="br">まちがいだけ打ち直す</button>`:"")+`<button type="button" class="btn pri" id="bn">${i+1<deck.length?"次へ":"結果を見る"}</button>`;
+ tally();if(!bad.length)$("bn").focus({preventScroll:true})}
+function retype(){const ins=inputs();mode="re";let first=null;
+ ins.forEach((x,k)=>{if(x.className==="ng"){x.value="";x.className="";x.placeholder="見ずに打つ";$("a"+k).classList.add("blur");x.readOnly=false;if(!first)first=x}else x.readOnly=true});
+ $("btns").innerHTML=`<button type="button" class="btn sm" id="bc2">確認</button><button type="button" class="btn pri" id="bn">${i+1<deck.length?"次へ":"結果を見る"}</button>`;
+ if(first){lastIn=first;first.focus()}}
+function recheck(){const q=deck[i],ins=inputs();let left=0;
+ ins.forEach((x,k)=>{if(x.readOnly)return;const g=grade(q.fields[k],x.value);x.className=g?"ok":"ng";$("a"+k).classList.remove("blur");
+  if(g){x.readOnly=true;$("a"+k).textContent=""}else left++});
+ if(!left){mode="done";$("bn").focus({preventScroll:true})}}
+function next(){if(mode==="in")return;i++;if(i<deck.length){show();window.scrollTo({top:0})}else finish()}
+function finish(){$("barI").style.width="100%";$("play").hidden=true;
+ const o=res.filter(r=>r==="o").length,bad=deck.filter((q,k)=>res[k]!=="o");
+ $("end").innerHTML=`<h2>おつかれ！</h2><div class="big">${cellOk}<small> / ${cellAll} マス</small></div>
+  <div class="tally"><span>全マス正解のカード <b>${o}</b> / ${deck.length}</span></div>
+  <div class="btns">${bad.length?`<button type="button" class="btn pri" id="bre">まちがえた${bad.length}枚をやり直す</button>`:""}<button type="button" class="btn" id="bag">最初から</button></div>
+  ${wrongF.length?`<ul class="miss">${wrongF.map(({q,ks})=>`<li><div class="m1">${esc(q.no?q.no+" ":"")}${esc(q.w)}</div><div class="m2">${ks.map(k=>`${esc(q.fields[k].l)}：<b>${esc(shown(q.fields[k]))}</b>`).join("　")}</div></li>`).join("")}</ul>`:`<p>全部正解。月曜いける！</p>`}`;
+ $("end").hidden=false;window.scrollTo({top:0});
+ const bre=$("bre");if(bre)bre.onclick=()=>start(bad,true);$("bag").onclick=()=>start(list(st.f));segUI()}
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.f=b.dataset.f;save();start(list(st.f))});
+$("ord").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.o=b.dataset.o;save();start(retry||list(st.f),!!retry)});
+$("btns").addEventListener("click",e=>{const t=e.target.id;if(t==="bc")check();else if(t==="bs")check(true);else if(t==="bn")next();else if(t==="br")retype();else if(t==="bc2")recheck()});
+$("grid").addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")lastIn=e.target});
+$("kb").addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")e.preventDefault()});
+$("kb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!lastIn||lastIn.readOnly)return;
+ const x=lastIn,p=x.selectionStart??x.value.length,q=x.selectionEnd??p;x.value=x.value.slice(0,p)+b.textContent+x.value.slice(q);x.focus();x.setSelectionRange(p+1,p+1)});
+$("f").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;if(e.target.tagName!=="INPUT")return;e.preventDefault();
+ if(mode==="done"){next();return}
+ const ins=inputs().filter(x=>!x.readOnly),k=ins.indexOf(e.target);
+ if(k>-1&&k<ins.length-1){ins[k+1].focus();return}
+ mode==="re"?recheck():check()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&mode==="done"&&e.target.tagName!=="INPUT"&&e.target.tagName!=="BUTTON"){e.preventDefault();next()}});
+start(list(st.f));
+}
+</script>
+</body>
+</html>
