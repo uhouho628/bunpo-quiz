@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LESSON 6 語句タイピング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 試験前夜にひとりで打ち込む練習帳。静かで速い。
+   IDEA: Vocabulary Scanning Sheet の一行。日本語と語数を見て、空欄に英語を書き込む。
+   PICTURE: 語数ぶんの下線が並ぶカード。打つたびに下線が一本ずつ埋まる。
+   COLOUR and TYPE: LESSON 6 問題演習と同じ白い紙・墨・深い青緑。英語はセリフ、日本語はゴシック。
+   LAYOUT: 1カラム最大640px。Part と順番の切替、進み具合、カード、ボタン。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f5,#131416);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#1a1b1d,#ecebe8);
+--mut:light-dark(#686b70,#a3a6ab);--line:light-dark(#e1e1dd,#383b40);
+--acc:light-dark(#1d6b6f,#5cc3c5);--accbg:light-dark(#e4f1f1,#173235);
+--ok:light-dark(#1f7a52,#5fd39b);--okbg:light-dark(#e5f4ec,#173226);--ng:light-dark(#c4353f,#ff6b74);--ngbg:light-dark(#fde9ea,#3d1c20);
+--mid:light-dark(#a8640a,#f0b257);--midbg:light-dark(#fdf1df,#3a2b14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+.les{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.les .n{background:var(--ink);color:var(--bg);font-weight:700;font-size:28px;line-height:1;padding:8px 12px;border-radius:4px}
+h1{font:600 clamp(22px,5.6vw,30px)/1.15 "Source Serif 4",Georgia,serif;margin:0}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg button{flex:1 1 0;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:2px 6px;white-space:nowrap;line-height:1.2}
+.seg button small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.seg button[aria-pressed=true] small{color:var(--acc)}
+.seg.ord button{flex:0 1 auto;padding:0 14px;min-height:36px;font-size:13px}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px}
+.qh{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.part{background:var(--ink);color:var(--bg);font-weight:700;padding:1px 8px;border-radius:4px}
+.wc{margin-left:auto;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 10px;font-weight:500}
+.ja{font-size:clamp(20px,5.4vw,25px);font-weight:700;line-height:1.4;margin:4px 0 16px;text-wrap:balance}
+.slots{display:flex;gap:6px;margin:0 0 10px}
+.slots i{flex:1 1 0;height:5px;border-radius:3px;background:var(--line);transition:background .15s}
+.slots i.on{background:var(--acc)}.slots i.over{background:var(--ng)}
+input{width:100%;font:500 19px/1.3 "Source Serif 4",Georgia,serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);outline:none}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.ng{border-color:var(--ng);background:var(--ngbg)}input.mid{border-color:var(--mid);background:var(--midbg)}
+.hint{font:500 17px/1.4 "Source Serif 4",Georgia,serif;color:var(--mid);letter-spacing:.06em;margin:10px 2px 0;word-spacing:.3em}
+.res{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}
+.res.ok{background:var(--okbg)}.res.ng{background:var(--ngbg)}.res.mid{background:var(--midbg)}
+.res b{display:block;font-size:16px;margin-bottom:2px}
+.res.ok b{color:var(--ok)}.res.ng b{color:var(--ng)}.res.mid b{color:var(--mid)}
+.en{font:600 19px/1.4 "Source Serif 4",Georgia,serif}
+.en em{font-style:normal;color:var(--ng);text-decoration:underline 2px;text-underline-offset:3px}
+.you{color:var(--mut);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.you s{color:var(--ng)}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1 1 0;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;padding:0 12px;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.sm{flex:0 1 auto;font-weight:500;font-size:14px}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tally{display:flex;gap:14px;font-size:14px;color:var(--mut);margin-top:12px}
+.tally span b{color:var(--ink)}
+.end h2{font:600 30px/1.1 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+.big{font:600 clamp(44px,12vw,64px)/1 "Source Serif 4",Georgia,serif;color:var(--acc);margin:8px 0}
+.big small{font-size:.4em;color:var(--mut)}
+.miss{list-style:none;padding:0;margin:14px 0 0}
+.miss li{border-top:1px solid var(--line);padding:10px 0}
+.miss .m1{font-size:14px;color:var(--mut)}
+.miss .m2{font:600 17px/1.35 "Source Serif 4",Georgia,serif}
+.miss .mk{display:inline-block;width:1.4em;font-family:"Zen Kaku Gothic New",sans-serif}
+.note{font-size:13px;color:var(--mut);margin:16px 2px 0}
+kbd{font:12px system-ui;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(prefers-reduced-motion:reduce){.bar i,.slots i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="les"><span class="n">6</span><div><h1>Communication without Words</h1><p class="sub">Vocabulary Scanning Sheet・語句タイピング（日本語を見て英語を全部打つ）</p></div></div>
+  <div class="seg" id="seg" role="group" aria-label="範囲"></div>
+  <div class="seg ord" id="ord" role="group" aria-label="順番">
+    <button data-o="shuffle">シャッフル</button><button data-o="print">プリント順</button>
+  </div>
+  <section id="play">
+    <div class="prog"><span id="pos"></span><span id="sc"></span></div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="card">
+      <div class="qh"><span class="part" id="pt"></span><span id="pno"></span><span class="wc" id="wc"></span></div>
+      <div class="ja" id="ja"></div>
+      <div class="slots" id="slots" aria-hidden="true"></div>
+      <form id="f" autocomplete="off">
+        <input id="in" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="英語で打つ" aria-label="英語の語句">
+      </form>
+      <div class="hint" id="hint" hidden></div>
+      <div id="res"></div>
+      <div class="btns" id="btns"></div>
+    </div>
+    <p class="note"><kbd>Enter</kbd> で答え合わせ、もう一度 <kbd>Enter</kbd> で次へ。大文字・小文字と最後のピリオドは気にせんでOK。つづりとハイフンは本番どおり判定。頭文字ヒントを使うと△になって、やり直しに入る。</p>
+  </section>
+  <section id="end" class="card end" hidden></section>
+</div>
+<script>
+{
+const D=[
+[1,1,"言葉は唯一の手段ではありません","words are not the only tool"],
+[1,2,"私たちの気持ちを他人に伝える","convey our feelings to others"],
+[1,3,"身を乗り出すことによって","by leaning forward"],
+[1,4,"非言語コミュニケーション","non-verbal communication"],
+[1,5,"重要な役割を果たす","plays an important role",["play an important role"]],
+[1,6,"日常生活で","in our daily lives"],
+[1,7,"姿勢","body positioning"],
+[1,8,"自信のなさ","a lack of confidence"],
+[1,9,"さらに","moreover"],
+[1,10,"人と人の間の物理的距離","the physical distance between people"],
+[2,1,"意味が異なる","differ in meaning"],
+[2,2,"場所によって","from place to place"],
+[2,3,"そういうわけで","that is why"],
+[2,4,"誤解しやすい","easy to misunderstand"],
+[2,5,"日本だけでなくイギリスにおいても","in Britain as well as in Japan"],
+[2,6,"あなたは心が広い","you are open-minded"],
+[2,7,"その一方で","on the other hand"],
+[2,8,"悪い印象","a negative impression"],
+[2,9,"当惑や恥ずかしさの表れ","a sign of discomfort or embarrassment"],
+[2,10,"同様に","similarly"],
+[3,1,"挨拶を例に取ってみましょう","take greetings for example"],
+[3,2,"お互いに挨拶をする時におじぎをします","we bow when we greet each other"],
+[3,3,"一方","while"],
+[3,4,"ヨーロッパとアメリカ大陸の至る所","throughout Europe and America"],
+[3,5,"握手をすることは、よくあることです","it is common to shake hands"],
+[3,6,"独特の方法もいくつかあります","there are also some unique ways"],
+[3,7,"尊敬の身振り","a gesture of respect"],
+[3,8,"邪悪を取り除く","take away evil"],
+[3,9,"幸運を招く","bring good luck"],
+[4,1,"観客を楽しませる","entertain their audience"],
+[4,2,"大きなすする音を立てる","make a loud slurping sound"],
+[4,3,"聴衆と視線を合わせ続ける","keep eye contact with the audience"],
+[4,4,"話し手の言葉により多くの注意を払う","pay more attention to the speaker's words"],
+[4,5,"多くの場合","in many cases"],
+[4,6,"非言語コミュニケーションは無意識のものだ","non-verbal communication is unconscious"],
+[4,7,"それは誤解を引き起こすこともある","it can cause misunderstandings"],
+[4,8,"効果的なコミュニケーション","an effective communication"],
+[4,9,"異なる背景を持つ人々","people from different backgrounds"]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="l6type-v1";
+let st={f:"all",o:"shuffle",weak:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const id=q=>q[0]+"-"+q[1];
+const words=s=>s.trim().split(/\s+/).filter(Boolean);
+function norm(s){return s.toLowerCase().replace(/[‘’ʼ`´]/g,"'").replace(/[‐-―−]/g,"-")
+  .replace(/\s*-\s*/g,"-").replace(/[.,!?;:"]+/g," ").replace(/\s+/g," ").trim()}
+let deck=[],i=0,done=false,hinted=false,res=[],retry=null;
+const LAB={all:"全部",1:"Part 1",2:"Part 2",3:"Part 3",4:"Part 4",weak:"苦手"};
+function list(f){return f==="weak"?D.filter(q=>st.weak.includes(id(q))):D.filter(q=>f==="all"||q[0]==f)}
+function segUI(){
+  const keys=["all",1,2,3,4];if(st.weak.length)keys.push("weak");else if(st.f==="weak")st.f="all";
+  $("seg").innerHTML=keys.map(k=>`<button data-f="${k}" aria-pressed="${String(st.f)===String(k)&&!retry}">${LAB[k]}<small>${list(k).length}問</small></button>`).join("");
+  for(const b of $("ord").children)b.setAttribute("aria-pressed",b.dataset.o===st.o);
+}
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(items,isRetry){if(!items.length){st.f="all";items=D}retry=isRetry?items:null;deck=st.o==="shuffle"?shuffle(items):items.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  i=0;res=[];$("end").hidden=true;$("play").hidden=false;segUI();show()}
+function slots(){const n=words(deck[i][3]).length,t=words($("in").value).length;
+  $("slots").innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<t?(t>n?"over":"on"):""}"></i>`).join("")}
+function tally(){const o=res.filter(r=>r==="o").length,m=res.filter(r=>r==="m").length,x=res.filter(r=>r==="x").length;
+  $("sc").textContent=`○${o}　△${m}　×${x}`}
+function show(){const q=deck[i];done=false;hinted=false;
+  $("pos").textContent=`${i+1} / ${deck.length}`+(retry?"（やり直し）":"");$("barI").style.width=(i/deck.length*100)+"%";
+  $("pt").textContent="Part "+q[0];$("pno").textContent="No."+q[1];$("wc").textContent=words(q[3]).length+"語";
+  $("ja").textContent=q[2];const inp=$("in");inp.value="";inp.className="";$("hint").hidden=true;$("res").innerHTML="";
+  $("btns").innerHTML=`<button type="button" class="btn sm" id="bh">頭文字ヒント</button><button type="button" class="btn sm" id="bs">わからん</button><button type="button" class="btn pri" id="bc">答え合わせ</button>`;
+  slots();tally();inp.focus({preventScroll:true})}
+function lcs(a,b){const m=a.length,n=b.length,t=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let x=m-1;x>=0;x--)for(let y=n-1;y>=0;y--)t[x][y]=a[x]===b[y]?t[x+1][y+1]+1:Math.max(t[x+1][y],t[x][y+1]);
+  const ka=new Set,kb=new Set;let x=0,y=0;while(x<m&&y<n){if(a[x]===b[y]){ka.add(x);kb.add(y);x++;y++}else if(t[x+1][y]>=t[x][y+1])x++;else y++}return[ka,kb]}
+function check(skip){if(done)return;const q=deck[i],v=$("in").value;
+  if(!skip&&!v.trim()){$("in").focus();return}
+  const ans=[q[3]].concat(q[4]||[]),ok=!skip&&ans.some(a=>norm(a)===norm(v));
+  done=true;const r=ok?(hinted?"m":"o"):"x";res.push(r);
+  const w=new Set(st.weak);if(r==="o")w.delete(id(q));else w.add(id(q));st.weak=[...w];save();
+  $("in").className=ok?(hinted?"mid":"ok"):"ng";
+  let body;const aw=q[3].split(" ");
+  if(ok)body=`<b>${hinted?"△ 正解（ヒントあり）":"○ 正解"}</b><div class="en">${esc(q[3])}</div>`;
+  else{const uw=norm(v).split(" ").filter(Boolean),[ka,kb]=lcs(aw.map(norm),uw);
+    body=`<b>× ${skip?"答え":"ちがう"}</b><div class="en">${aw.map((w,k)=>ka.has(k)?esc(w):`<em>${esc(w)}</em>`).join(" ")}</div>`+
+    (v.trim()?`<div class="you">あなた：${uw.map((w,k)=>kb.has(k)?esc(w):`<s>${esc(w)}</s>`).join(" ")}</div>`:"")}
+  $("res").innerHTML=`<div class="res ${ok?(hinted?"mid":"ok"):"ng"}">${body}</div>`;
+  $("btns").innerHTML=(ok?"":`<button type="button" class="btn sm" id="br">打ち直す</button>`)+`<button type="button" class="btn pri" id="bn">${i+1<deck.length?"次へ":"結果を見る"}</button>`;
+  tally();$("in").focus({preventScroll:true})}
+function retype(){$("in").value="";$("in").className="";$("in").placeholder="正解を見ずに打ってみる";done="re";
+  $("btns").innerHTML=`<button type="button" class="btn sm" id="bc2">確認</button><button type="button" class="btn pri" id="bn">${i+1<deck.length?"次へ":"結果を見る"}</button>`;
+  $("res").querySelector(".en").style.filter="blur(6px)";$("in").focus()}
+function recheck(){const q=deck[i],v=$("in").value,ok=[q[3]].concat(q[4]||[]).some(a=>norm(a)===norm(v));
+  $("in").className=ok?"ok":"ng";$("res").querySelector(".en").style.filter="";if(ok){done=true;$("in").placeholder="英語で打つ"}}
+function hint(){if(done)return;hinted=true;const q=deck[i];
+  $("hint").textContent=q[3].split(" ").map(w=>w.replace(/[A-Za-z]/g,(c,k)=>k===0?c:"_")).join("  ");$("hint").hidden=false;$("in").focus()}
+function next(){if(!done)return;i++;$("in").placeholder="英語で打つ";if(i<deck.length){show();window.scrollTo({top:0})}else finish()}
+function finish(){$("barI").style.width="100%";$("play").hidden=true;
+  const o=res.filter(r=>r==="o").length,bad=deck.filter((q,k)=>res[k]!=="o");
+  $("end").innerHTML=`<h2>おつかれ！</h2><div class="big">${o}<small> / ${deck.length} 問 ○</small></div>
+   <div class="tally"><span>△ <b>${res.filter(r=>r==="m").length}</b></span><span>× <b>${res.filter(r=>r==="x").length}</b></span></div>
+   <div class="btns">${bad.length?`<button type="button" class="btn pri" id="bre">△×の${bad.length}問をやり直す</button>`:""}<button type="button" class="btn" id="bag">最初から</button></div>
+   ${bad.length?`<ul class="miss">${bad.map(q=>`<li><div class="m1"><span class="mk">${res[deck.indexOf(q)]==="m"?"△":"×"}</span>Part ${q[0]}-${q[1]}　${esc(q[2])}</div><div class="m2"><span class="mk"></span>${esc(q[3])}</div></li>`).join("")}</ul>`:`<p>全部ノーヒントで○。明日いける！</p>`}`;
+  $("end").hidden=false;window.scrollTo({top:0});
+  const bre=$("bre");if(bre)bre.onclick=()=>start(bad,true);$("bag").onclick=()=>start(list(st.f));segUI()}
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.f=b.dataset.f;save();start(list(st.f))});
+$("ord").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.o=b.dataset.o;save();start(retry||list(st.f),!!retry)});
+$("btns").addEventListener("click",e=>{const t=e.target.id;if(t==="bc")check();else if(t==="bs")check(true);else if(t==="bh")hint();else if(t==="bn")next();else if(t==="br")retype();else if(t==="bc2")recheck()});
+$("f").addEventListener("submit",e=>{e.preventDefault();if(done==="re"){$("in").value.trim()?recheck():next();return}done?next():check()});
+$("in").addEventListener("input",()=>{if(!done)slots()});
+start(list(st.f));
+}
+</script>
+</body>
+</html>
